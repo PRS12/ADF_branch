@@ -1,0 +1,133 @@
+{
+    "name": "WebApiToPipelineData",
+    "type": "Microsoft.DataFactory/factories/pipelines",
+    "apiVersion": "2018-06-01",
+    "properties": {
+        "description": "Pipeline to extract data from web API and store in Azure Storage",
+        "annotations": [],
+        "parameters": {
+            "apiEndpoint": {
+                "type": "string",
+                "defaultValue": "/api/data"
+            },
+            "outputFileName": {
+                "type": "string",
+                "defaultValue": "@{concat('api-data-', formatDateTime(utcnow(), 'yyyy-MM-dd-HH-mm'), '.json')}"
+            },
+            "outputFolderPath": {
+                "type": "string",
+                "defaultValue": "@{concat('webapi/', formatDateTime(utcnow(), 'yyyy/MM/dd'))}"
+            }
+        },
+        "activities": [
+            {
+                "name": "CopyApiDataToStorage",
+                "type": "Copy",
+                "dependsOn": [],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 3,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "typeProperties": {
+                    "source": {
+                        "type": "RestSource",
+                        "httpRequestTimeout": "00:01:40",
+                        "requestInterval": "00.00:00:00.010",
+                        "requestMethod": "GET",
+                        "additionalHeaders": {
+                            "Accept": "application/json"
+                        }
+                    },
+                    "sink": {
+                        "type": "JsonSink",
+                        "storeSettings": {
+                            "type": "AzureBlobStorageWriteSettings"
+                        },
+                        "formatSettings": {
+                            "type": "JsonWriteSettings"
+                        }
+                    },
+                    "enableStaging": false,
+                    "dataIntegrationUnits": 2
+                },
+                "inputs": [
+                    {
+                        "referenceName": "WebApiDataset",
+                        "type": "DatasetReference",
+                        "parameters": {
+                            "endpoint": {
+                                "value": "@pipeline().parameters.apiEndpoint",
+                                "type": "Expression"
+                            }
+                        }
+                    }
+                ],
+                "outputs": [
+                    {
+                        "referenceName": "StorageDataset",
+                        "type": "DatasetReference",
+                        "parameters": {
+                            "fileName": {
+                                "value": "@pipeline().parameters.outputFileName",
+                                "type": "Expression"
+                            },
+                            "folderPath": {
+                                "value": "@pipeline().parameters.outputFolderPath",
+                                "type": "Expression"
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "LogPipelineSuccess",
+                "type": "SetVariable",
+                "dependsOn": [
+                    {
+                        "activity": "CopyApiDataToStorage",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "typeProperties": {
+                    "variableName": "PipelineStatus",
+                    "value": "@concat('Pipeline completed successfully at: ', utcnow(), ' - Rows copied: ', activity('CopyApiDataToStorage').output.rowsCopied)"
+                }
+            },
+            {
+                "name": "SendNotificationOnFailure",
+                "type": "Wait",
+                "dependsOn": [
+                    {
+                        "activity": "CopyApiDataToStorage",
+                        "dependencyConditions": [
+                            "Failed"
+                        ]
+                    }
+                ],
+                "userProperties": [],
+                "typeProperties": {
+                    "waitTimeInSeconds": 1
+                }
+            }
+        ],
+        "variables": {
+            "PipelineStatus": {
+                "type": "String"
+            }
+        },
+        "folder": {
+            "name": "WebAPI Pipelines"
+        }
+    }
+}

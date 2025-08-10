@@ -1,0 +1,38 @@
+{
+    "name": "WebApiDataset",
+    "type": "Microsoft.DataFactory/factories/datasets",
+    "apiVersion": "2018-06-01",
+    "properties": {
+        "linkedServiceName": {
+            "referenceName": "WebApiLinkedService",
+            "type": "LinkedServiceReference"
+        },
+        "annotations": [],
+        "type": "RestResource",
+        "typeProperties": {
+            "relativeUrl": "/api/data",
+            "requestMethod": "GET",
+            "additionalHeaders": {
+                "Content-Type": "application/json"
+            },
+            "paginationRules": {
+                "supportRFC5988": "true"
+            }
+        },
+        "schema": [],
+        "parameters": {
+            "endpoint": {
+                "type": "string",
+                "defaultValue": "/api/data"
+            },
+            "fromDate": {
+                "type": "string",
+                "defaultValue": ""
+            },
+            "toDate": {
+                "type": "string",
+                "defaultValue": ""
+            }
+        }
+    }
+}

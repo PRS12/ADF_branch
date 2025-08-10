@@ -1,0 +1,14 @@
+{
+    "name": "StorageLinkedService",
+    "type": "Microsoft.DataFactory/factories/linkedservices",
+    "apiVersion": "2018-06-01",
+    "properties": {
+        "annotations": [],
+        "type": "AzureBlobStorage",
+        "typeProperties": {
+            "serviceEndpoint": "https://storagewebapipipeline.blob.core.windows.net/",
+            "accountKind": "StorageV2"
+        },
+        "description": "Azure Storage linked service for data output"
+    }
+}

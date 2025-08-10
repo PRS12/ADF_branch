@@ -1,0 +1,30 @@
+{
+    "name": "StorageDataset",
+    "type": "Microsoft.DataFactory/factories/datasets",
+    "apiVersion": "2018-06-01",
+    "properties": {
+        "linkedServiceName": {
+            "referenceName": "StorageLinkedService",
+            "type": "LinkedServiceReference"
+        },
+        "annotations": [],
+        "type": "Json",
+        "typeProperties": {
+            "location": {
+                "type": "AzureBlobStorageLocation",
+                "container": "raw-data"
+            }
+        },
+        "schema": {},
+        "parameters": {
+            "fileName": {
+                "type": "string",
+                "defaultValue": "api-data.json"
+            },
+            "folderPath": {
+                "type": "string",
+                "defaultValue": "webapi"
+            }
+        }
+    }
+}

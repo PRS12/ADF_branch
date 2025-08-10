@@ -1,0 +1,13 @@
+{
+    "name": "KeyVaultLinkedService",
+    "type": "Microsoft.DataFactory/factories/linkedservices",
+    "apiVersion": "2018-06-01",
+    "properties": {
+        "annotations": [],
+        "type": "AzureKeyVault",
+        "typeProperties": {
+            "baseUrl": "https://kv-webapi-pipeline.vault.azure.net/"
+        },
+        "description": "Azure Key Vault linked service for secrets management"
+    }
+}
